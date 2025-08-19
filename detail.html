@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breed Details</title>
+<style>
+    body {
+        background-color: #121212;
+        color: white;
+        font-family: Arial, sans-serif;
+        padding: 30px;
+    }
+    a {
+        color: orange;
+        text-decoration: none;
+    }
+    .cd {
+        background: #1f1f1f;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 600px;
+        margin: auto;
+        text-align: center;
+    }
+    h2 {
+        color: orange;
+    }
+    img {
+        max-width: 100%;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+    ul {
+        margin-top: 10px;
+        padding-left: 20px;
+        text-align: left;
+    }
+    li {
+        margin-bottom: 8px;
+    }
+</style>
+</head>
+<body>
+
+<a href="listing.html">⬅ Back to Search</a>
+<div class="cd" id="det"></div>
+<div class="cd" id="fct" style="margin-top: 20px;"></div>
+
+<script>
+    const aky = 'live_09FCDM7shqqR8T97polo93EfjToltzuO62AuLaIUTIHrO54o7UU3AUTE2X2p2Vo9';
+    let bd = JSON.parse(localStorage.getItem("bd"));
+
+    let det = document.getElementById('det');
+    let fct = document.getElementById('fct');
+
+    async function loadBreedDetails() {
+        if (!bd) {
+            det.innerHTML = "<p>No breed data found.</p>";
+            return;
+        }
+
+        let img = bd.image?.url || "https://via.placeholder.com/500x300?text=No+Image";
+        det.innerHTML = `
+            <img src="${img}" alt="${bd.name}">
+            <h2>${bd.name}</h2>
+            <p><strong>Group:</strong> ${bd.breed_group || 'Unknown'}</p>
+            <p><strong>Bred For:</strong> ${bd.bred_for || 'Unknown'}</p>
+            <p><strong>Origin:</strong> ${bd.origin || 'Unknown'}</p>
+            <p><strong>Temperament:</strong> ${bd.temperament || 'Unknown'}</p>
+            <p><strong>Life Span:</strong> ${bd.life_span || 'Unknown'}</p>
+            <p><strong>Weight:</strong> ${(bd.weight?.metric) || 'Unknown'} kg</p>
+            <p><strong>Height:</strong> ${(bd.height?.metric) || 'Unknown'} cm</p>
+        `;
+
+        try {
+            const r = await fetch(`https://api.thedogapi.com/v1/breeds/${bd.id}/facts?limit=5&order=RAND`, {
+                headers: { "x-api-key": aky }
+            });
+            const f = await r.json();
+
+            if (f.length > 0) {
+                let lst = f.map(x => `<li>${x.fact}</li>`).join("");
+                fct.innerHTML = `<h2>Fun Facts About ${bd.name}</h2><ul>${lst}</ul>`;
+            } else {
+                fct.innerHTML = `<p>No facts available.</p>`;
+            }
+        } catch (e) {
+            fct.innerHTML = `<p>Error loading facts.</p>`;
+        }
+    }
+    loadBreedDetails();
+</script>
+
+</body>
+</html>

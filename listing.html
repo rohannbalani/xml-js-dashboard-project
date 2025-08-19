@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Breeds</title>
+<style>
+    body {
+        background-color: #121212;
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+    }
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 40px;
+    }
+    nav a {
+        color: white;
+        margin: 0 10px;
+        text-decoration: none;
+    }
+    nav a:hover {
+        color: orange;
+    }
+    .src {
+        display: flex;
+        justify-content: center;
+        margin: 20px 0;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    #srb, #srt {
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+        width: 300px;
+        max-width: 90%;
+    }
+    .crd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .cd {
+        background: #1f1f1f;
+        padding: 15px;
+        border-radius: 10px;
+        width: 200px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .cd:hover {
+        background: #333;
+    }
+    .cd img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+    h2 {
+        color: orange;
+        font-size: 1.2rem;
+        margin: 5px 0;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🐾 Ginger</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="breed-groups.html">Breed Groups</a>
+        <a href="members.html">Group Members</a>
+    </nav>
+</header>
+
+<div class="src">
+    <input type="text" id="srb" placeholder="Search breeds...">
+    <select id="srt">
+        <option value="">Sort By</option>
+        <option value="asc">Ascending (A-Z)</option>
+        <option value="desc">Descending (Z-A)</option>
+    </select>
+</div>
+
+<div class="crd" id="crdC"></div>
+
+<script>
+    const aky = 'live_09FCDM7shqqR8T97polo93EfjToltzuO62AuLaIUTIHrO54o7UU3AUTE2X2p2Vo9';
+    const crdC = document.getElementById('crdC');
+    const srb = document.getElementById('srb');
+    const srt = document.getElementById('srt');
+
+    let all = [];
+    let filtered = [];
+
+    async function loadBreeds() {
+        try {
+            const r = await fetch('https://api.thedogapi.com/v1/breeds', {
+                headers: { "x-api-key": aky }
+            });
+            const d = await r.json();
+            all = d;
+            filtered = [...all];
+            render(filtered);
+        } catch (e) {
+            console.error(e);
+            crdC.innerHTML = "<p>Error loading breeds.</p>";
+        }
+    }
+
+    function render(arr) {
+        if (arr.length === 0) {
+            crdC.innerHTML = "<p>No breeds found.</p>";
+            return;
+        }
+        crdC.innerHTML = arr.map(b => {
+            let img = b.image?.url || "https://via.placeholder.com/200x150?text=No+Image";
+            return `
+                <div class="cd" onclick="view(${b.id})">
+                    <img src="${img}" alt="${b.name}">
+                    <h2>${b.name}</h2>
+                    <p>${b.temperament || ''}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function view(id) {
+        const b = all.find(x => x.id === id);
+        localStorage.setItem('bd', JSON.stringify(b));
+        window.location.href = 'detail.html';
+    }
+
+    srb.addEventListener('input', () => {
+        const q = srb.value.toLowerCase();
+        filtered = all.filter(x => x.name.toLowerCase().includes(q));
+        render(filtered);
+    });
+
+    srt.addEventListener('change', () => {
+        if (srt.value === 'asc') filtered.sort((a,b)=> a.name.localeCompare(b.name));
+        else if (srt.value === 'desc') filtered.sort((a,b)=> b.name.localeCompare(a.name));
+        render(filtered);
+    });
+    loadBreeds();
+</script>
+
+</body>
+</html>
